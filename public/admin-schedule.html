@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Assign Schedule | EduAttend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif}
+body{background:#f4f6fb}
+
+.wrapper{
+  max-width:900px;
+  margin:50px auto;
+  padding:30px;
+}
+
+.header{
+  margin-bottom:30px;
+}
+.header h2{color:#1f2937}
+.header p{color:#6b7280;font-size:14px}
+
+/* CARD */
+.card{
+  background:white;
+  padding:30px;
+  border-radius:18px;
+  box-shadow:0 15px 30px rgba(0,0,0,0.08);
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+label{
+  font-size:13px;
+  color:#6b7280;
+  display:block;
+  margin-bottom:6px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #d1d5db;
+}
+
+input:focus{
+  outline:none;
+  border-color:#1f6f6b;
+}
+
+/* BUTTON */
+.actions{
+  margin-top:30px;
+  text-align:right;
+}
+
+button{
+  background:#1f6f6b;
+  color:white;
+  border:none;
+  padding:12px 26px;
+  border-radius:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+button:hover{background:#175c59}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <div class="header">
+    <h2>📅 Assign Class Schedule</h2>
+    <p>Define teacher timetable for academic sessions</p>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+
+      <div>
+        <label>Teacher ObjectId</label>
+        <input id="teacherId">
+      </div>
+
+      <div>
+        <label>Teacher Name</label>
+        <input id="teacherName">
+      </div>
+
+      <div>
+        <label>Subject</label>
+        <input id="subject">
+      </div>
+
+      <div>
+        <label>Class</label>
+        <input id="className" placeholder="Class 12">
+      </div>
+
+      <div>
+        <label>Section</label>
+        <input id="section" placeholder="A">
+      </div>
+
+      <div>
+        <label>Date</label>
+        <input id="date" type="date">
+      </div>
+
+      <div>
+        <label>Start Time</label>
+        <input id="startTime" placeholder="09:00">
+      </div>
+
+      <div>
+        <label>End Time</label>
+        <input id="endTime" placeholder="09:45">
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button onclick="assign()">Assign Schedule</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+async function assign(){
+  await fetch("/admin/assign-schedule",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      teacherId: teacherId.value,
+      teacherName: teacherName.value,
+      subject: subject.value,
+      className: className.value,
+      section: section.value,
+      date: date.value,
+      startTime: startTime.value,
+      endTime: endTime.value
+    })
+  });
+  alert("Schedule Assigned");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard | EduAttend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI", sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#e6f4f1,#f4f6fb);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* ===== CONTAINER ===== */
+.dashboard-container{
+  width:100%;
+  max-width:900px;
+  padding:40px;
+}
+
+/* ===== HEADER ===== */
+.header{
+  text-align:center;
+  margin-bottom:40px;
+}
+
+.header h1{
+  font-size:28px;
+  color:#1f2937;
+  margin-bottom:8px;
+}
+
+.header p{
+  color:#6b7280;
+  font-size:15px;
+}
+
+/* ===== CARD GRID ===== */
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:30px;
+}
+
+/* ===== CARD ===== */
+.card{
+  background:#ffffff;
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.08);
+  cursor:pointer;
+  transition:0.35s ease;
+  text-align:center;
+}
+
+.card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 30px 60px rgba(0,0,0,0.12);
+}
+
+.card-icon{
+  font-size:42px;
+  margin-bottom:15px;
+}
+
+.card h3{
+  font-size:20px;
+  color:#1f6f6b;
+  margin-bottom:8px;
+}
+
+.card p{
+  font-size:14px;
+  color:#6b7280;
+  line-height:1.5;
+}
+
+/* ===== LOGOUT ===== */
+.logout{
+  margin-top:40px;
+  text-align:center;
+}
+
+.logout button{
+  background:#ef4444;
+  color:white;
+  border:none;
+  padding:12px 26px;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.logout button:hover{
+  background:#dc2626;
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🎓 Admin Dashboard</h1>
+    <p>Configure teachers and schedules for smooth academic operations</p>
+  </div>
+
+  <!-- MAIN ACTIONS -->
+  <div class="card-grid">
+
+    <!-- ADD TEACHER -->
+    <div class="card" onclick="location.href='admin-teachers.html'">
+      <div class="card-icon">👨‍🏫</div>
+      <h3>Add / Manage Teachers</h3>
+      <p>
+        Register new teachers and manage basic teacher details.
+        This is a one-time administrative setup.
+      </p>
+    </div>
+
+    <!-- ASSIGN SCHEDULE -->
+    <div class="card" onclick="location.href='admin-schedule.html'">
+      <div class="card-icon">📅</div>
+      <h3>Assign Class Schedule</h3>
+      <p>
+        Assign classes, sections, subjects and timings to teachers
+        for daily academic activities.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- LOGOUT -->
+  <div class="logout">
+    <button onclick="logout()">Logout</button>
+  </div>
+
+</div>
+
+<script>
+const admin = JSON.parse(localStorage.getItem("admin"));
+if(!admin){
+  location.href="admin-login.html";
+}
+
+function logout(){
+  localStorage.removeItem("admin");
+  location.href="admin-login.html";
+}
+</script>
+
+</body>
+</html>

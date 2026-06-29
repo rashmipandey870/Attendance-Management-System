@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teacher Profile | EduAttend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Segoe UI", sans-serif;
+}
+
+body{
+    background:#f4f6fb;
+}
+
+/* ========== LAYOUT ========== */
+.container{
+    display:flex;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar{
+    width:260px;
+    min-height:100vh;
+    background:linear-gradient(180deg,#1f6f6b,#2f8f83);
+    color:white;
+    padding:24px;
+}
+
+.brand{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:40px;
+}
+
+.menu a{
+    display:flex;
+    gap:10px;
+    padding:12px;
+    margin-bottom:12px;
+    border-radius:10px;
+    text-decoration:none;
+    color:white;
+    transition:0.3s;
+}
+
+.menu a.active,
+.menu a:hover{
+    background:rgba(255,255,255,0.2);
+}
+
+/* ========== MAIN ========== */
+.main{
+    flex:1;
+    padding:30px;
+}
+
+.topbar{
+    margin-bottom:20px;
+}
+
+.topbar h2{
+    color:#1f2937;
+}
+
+/* ========== PROFILE CARD ========== */
+.profile-card{
+    background:white;
+    padding:24px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+    display:flex;
+    gap:24px;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.avatar{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    background:#1f6f6b;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:36px;
+    font-weight:700;
+}
+
+.profile-info{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px 30px;
+}
+
+.info-box label{
+    font-size:13px;
+    font-weight:600;
+    color:#6b7280;
+}
+
+.info-box span{
+    font-size:15px;
+    font-weight:600;
+    color:#1f2937;
+}
+
+/* ========== SCHEDULE ========== */
+.schedule-section{
+    margin-top:10px;
+}
+
+.schedule-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+}
+
+.schedule-top h3{
+    color:#1f2937;
+}
+
+.schedule-top input{
+    padding:8px 12px;
+    border-radius:10px;
+    border:1px solid #d1d5db;
+}
+
+.schedule-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.schedule-card{
+    background:white;
+    padding:18px;
+    border-radius:16px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.schedule-card h4{
+    color:#1f6f6b;
+    margin-bottom:6px;
+}
+
+.schedule-card p{
+    font-size:14px;
+    color:#374151;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="brand">🎓 EduAttend</div>
+    <div class="menu">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="records.html">📁 Records</a>
+        <a class="active">👤 Profile</a>
+        <a href="login.html">🚪 Logout</a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<div class="topbar">
+    <h2>Teacher Profile</h2>
+</div>
+
+<!-- PROFILE CARD -->
+<div class="profile-card">
+    <div class="avatar">A</div>
+
+    <div class="profile-info">
+        <div class="info-box">
+  <label>Name</label>
+  <span id="profileName"></span>
+</div>
+
+<div class="info-box">
+  <label>Employee ID</label>
+  <span id="profileEmpId"></span>
+</div>
+
+<div class="info-box">
+  <label>Department</label>
+  <span id="profileDept"></span>
+</div>
+
+<div class="info-box">
+  <label>Email</label>
+  <span id="profileEmail"></span>
+</div>
+
+    </div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="schedule-section">
+
+<div class="schedule-top">
+    <h3>Teaching Schedule</h3>
+    <input type="date" id="scheduleDate">
+</div>
+
+<div class="schedule-grid" id="scheduleGrid">
+    <div class="schedule-card">
+        <h4>Class 10 - A</h4>
+        <p>09:00 AM - 09:45 AM</p>
+    </div>
+
+    <div class="schedule-card">
+        <h4>Class 9 - B</h4>
+        <p>11:00 AM - 11:45 AM</p>
+    </div>
+
+    <div class="schedule-card">
+        <h4>Class 8 - A</h4>
+        <p>01:00 PM - 01:45 PM</p>
+    </div>
+</div>
+
+</div>
+
+</main>
+</div>
+
+<!-- ========== JS ========== -->
+<script>
+/* ================= AUTH CHECK ================= */
+const teacher = JSON.parse(localStorage.getItem("teacher"));
+
+if (!teacher) {
+  window.location.href = "login.html";
+}
+
+/* ================= PROFILE DATA ================= */
+
+// Avatar letter
+document.querySelector(".avatar").innerText =
+  teacher.name.charAt(0).toUpperCase();
+
+// Profile info
+document.getElementById("profileName").innerText = teacher.name;
+document.getElementById("profileEmpId").innerText = teacher.empId;
+document.getElementById("profileDept").innerText = teacher.department;
+document.getElementById("profileEmail").innerText =
+  teacher.email || "Not Provided";
+
+/* ================= TEACHING SCHEDULE ================= */
+
+const scheduleGrid = document.getElementById("scheduleGrid");
+
+// Fetch schedule assigned by ADMIN
+fetch(`/admin/teacher-schedule/${teacher.id}`)
+  .then(res => res.json())
+  .then(data => {
+    scheduleGrid.innerHTML = "";
+
+    if (!data.length) {
+      scheduleGrid.innerHTML =
+        "<p>No schedule assigned yet</p>";
+      return;
+    }
+
+    data.forEach(s => {
+      const card = document.createElement("div");
+      card.className = "schedule-card";
+      card.innerHTML = `
+        <h4>${s.className} - ${s.section}</h4>
+        <p>${s.subject}</p>
+        <p>${s.startTime} - ${s.endTime}</p>
+      `;
+      scheduleGrid.appendChild(card);
+    });
+  })
+  .catch(err => {
+    console.error("Schedule fetch error:", err);
+  });
+</script>
+
+
+</body>
+</html>

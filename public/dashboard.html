@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard | EduAttend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{margin:0;font-family:Segoe UI,sans-serif;background:#f4f6fb;}
+.container{display:flex}
+
+/* Sidebar */
+.sidebar{
+  width:260px;
+  background:linear-gradient(180deg,#1f6f6b,#2f8f83);
+  color:white;
+  padding:24px;
+  min-height:100vh;
+}
+.brand{font-size:22px;font-weight:700;margin-bottom:40px}
+.menu a{
+  display:block;
+  padding:12px;
+  color:white;
+  text-decoration:none;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+.menu a.active,.menu a:hover{background:rgba(255,255,255,0.2)}
+
+/* Main */
+.main{flex:1;padding:30px}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+/* Filters */
+.filter-bar{
+  background:white;
+  padding:18px;
+  border-radius:16px;
+  display:flex;
+  gap:20px;
+  margin-bottom:25px;
+}
+.filter-bar select,.filter-bar input{
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+/* Table */
+.card{background:white;padding:20px;border-radius:16px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px;border-bottom:1px solid #e5e7eb;text-align:center}
+
+/* Attendance */
+.attendance-box{display:flex;gap:12px;justify-content:center}
+.circle{
+  width:30px;height:30px;border-radius:50%;
+  border:2px solid #ccc;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.present.active{background:#22c55e;border-color:#22c55e;color:white}
+.absent.active{background:#ef4444;border-color:#ef4444;color:white}
+
+.percent{font-weight:600;color:#1f6f6b}
+
+/* Save Button */
+.save-box{
+  margin-top:20px;
+  display:flex;
+  justify-content:flex-end;
+}
+.save-btn{
+  padding:12px 26px;
+  border:none;
+  border-radius:10px;
+  background:#1f6f6b;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+.save-btn:hover{background:#175c59}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="brand">🎓 EduAttend</div>
+  <div class="menu">
+    <a class="active">Dashboard</a>
+    <a href="records.html">Records</a>
+    <a href="profile.html">Profile</a>
+    <a href="login.html" onclick="logout()">Logout</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+<div class="topbar">
+  <h2>Take Attendance</h2>
+  <div id="teacherName"></div>
+</div>
+
+<div class="filter-bar">
+  <select id="classSelect">
+    <option value="">Select Class</option>
+  </select>
+
+  <select id="sectionSelect" disabled>
+    <option value="">Section</option>
+  </select>
+
+  <input type="date" id="attendanceDate">
+</div>
+
+<div class="card">
+<table>
+<thead>
+<tr>
+  <th>Roll</th>
+  <th>Name</th>
+  <th>Attendance</th>
+  <th>Percentage</th>
+</tr>
+</thead>
+<tbody id="studentTableBody"></tbody>
+</table>
+
+<div class="save-box">
+  <button class="save-btn" id="saveAttendanceBtn">Save Attendance</button>
+</div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ================= AUTH ================= */
+const teacher = JSON.parse(localStorage.getItem("teacher"));
+if (!teacher) location.href = "login.html";
+document.getElementById("teacherName").innerText = "👩‍🏫 " + teacher.name;
+
+function logout() {
+  localStorage.removeItem("teacher");
+}
+
+/* ================= ELEMENTS ================= */
+const classSelect = document.getElementById("classSelect");
+const sectionSelect = document.getElementById("sectionSelect");
+const tableBody = document.getElementById("studentTableBody");
+const dateInput = document.getElementById("attendanceDate");
+
+dateInput.value = new Date().toISOString().split("T")[0];
+
+/* ================= LOAD TEACHER CLASSES ================= */
+classSelect.innerHTML = `<option value="">Select Class</option>`;
+sectionSelect.innerHTML = `<option value="">Section</option>`;
+sectionSelect.disabled = true;
+
+teacher.classesAssigned.forEach(cls => {
+  // cls = "Class 12-A"
+  const [className, section] = cls.split("-");
+
+  const opt = document.createElement("option");
+  opt.value = className.trim();              // "Class 12"
+  opt.innerText = cls;                       // "Class 12-A"
+  opt.dataset.section = section.trim();      // "A"
+
+  classSelect.appendChild(opt);
+});
+
+/* ================= CLASS CHANGE ================= */
+classSelect.addEventListener("change", () => {
+  const selected = classSelect.selectedOptions[0];
+  if (!selected || !selected.dataset.section) return;
+
+  sectionSelect.disabled = false;
+  sectionSelect.innerHTML = `
+    <option value="${selected.dataset.section}">
+      ${selected.dataset.section}
+    </option>
+  `;
+
+  loadStudents();
+});
+
+/* ================= ATTENDANCE UI ================= */
+function markAttendance(el) {
+  const box = el.parentElement;
+  box.querySelectorAll(".circle").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+}
+
+/* ================= LOAD STUDENTS ================= */
+async function loadStudents() {
+  if (!classSelect.value || !sectionSelect.value) return;
+
+  const res = await fetch(
+    `/students?className=${encodeURIComponent(classSelect.value)}&section=${encodeURIComponent(sectionSelect.value)}`
+  );
+  const students = await res.json();
+
+  tableBody.innerHTML = "";
+
+  if (!students.length) {
+    tableBody.innerHTML =
+      `<tr><td colspan="4">No students found</td></tr>`;
+    return;
+  }
+
+  for (const s of students) {
+    const pRes = await fetch(`/attendance/percentage/${s.rollNo}`);
+    const p = await pRes.json();
+
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${s.rollNo}</td>
+      <td>${s.name}</td>
+      <td>
+        <div class="attendance-box">
+          <div class="circle present active" onclick="markAttendance(this)">✔</div>
+          <div class="circle absent" onclick="markAttendance(this)">✖</div>
+        </div>
+      </td>
+      <td class="percent">${p.percentage}%</td>
+    `;
+    tableBody.appendChild(row);
+  }
+}
+
+/* ================= SAVE ATTENDANCE ================= */
+document.getElementById("saveAttendanceBtn").onclick = async () => {
+  const records = [];
+
+  document.querySelectorAll("#studentTableBody tr").forEach(row => {
+    records.push({
+      rollNo: row.children[0].innerText,
+      name: row.children[1].innerText,
+      status: row.querySelector(".present").classList.contains("active")
+        ? "Present"
+        : "Absent"
+    });
+  });
+
+  const res = await fetch("/attendance/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      className: classSelect.value,
+      section: sectionSelect.value,
+      date: dateInput.value,
+      records
+    })
+  });
+
+  const data = await res.json();
+  alert(data.message);
+};
+</script>
+
+
+</body>
+</html>

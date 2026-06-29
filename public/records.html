@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance Records | EduAttend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI,sans-serif;
+}
+
+body{
+  background:#f4f6fb;
+}
+
+.container{
+  display:flex;
+}
+
+/* Sidebar */
+.sidebar{
+  width:260px;
+  background:linear-gradient(180deg,#1f6f6b,#2f8f83);
+  color:white;
+  padding:24px;
+  min-height:100vh;
+}
+
+.brand{
+  font-size:22px;
+  font-weight:700;
+  margin-bottom:40px;
+}
+
+.menu a{
+  display:block;
+  padding:12px;
+  color:white;
+  text-decoration:none;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+
+.menu a.active,
+.menu a:hover{
+  background:rgba(255,255,255,0.2);
+}
+
+/* Main */
+.main{
+  flex:1;
+  padding:30px;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+/* Filters */
+.filter-bar{
+  background:white;
+  padding:18px;
+  border-radius:16px;
+  display:flex;
+  gap:20px;
+  margin-bottom:25px;
+}
+
+.filter-bar select,
+.filter-bar input{
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+/* Table */
+.card{
+  background:white;
+  padding:20px;
+  border-radius:16px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td{
+  padding:14px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:center;
+}
+
+.present{
+  color:#16a34a;
+  font-weight:600;
+}
+
+.absent{
+  color:#dc2626;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">🎓 EduAttend</div>
+  <div class="menu">
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a class="active">📁 Records</a>
+    <a href="profile.html">👤 Profile</a>
+    <a href="login.html" onclick="logout()">🚪 Logout</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<div class="topbar">
+  <h2>Attendance Records</h2>
+  <div id="teacherName"></div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <select id="classSelect">
+    <option value="">Select Class</option>
+    <option value="Class 10">Class 10</option>
+  </select>
+
+  <select id="sectionSelect">
+    <option value="">Select Section</option>
+    <option value="A">A</option>
+  </select>
+
+  <input type="date" id="dateSelect">
+
+  <button onclick="loadRecords()">View Records</button>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+<table>
+<thead>
+<tr>
+  <th>Roll No</th>
+  <th>Name</th>
+  <th>Status</th>
+</tr>
+</thead>
+<tbody id="recordsTable"></tbody>
+</table>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ================= AUTH ================= */
+const teacher = JSON.parse(localStorage.getItem("teacher"));
+if (!teacher) location.href = "login.html";
+
+document.getElementById("teacherName").innerText =
+  "👩‍🏫 " + teacher.name;
+
+/* ================= ELEMENTS ================= */
+const classSelect = document.getElementById("classSelect");
+const sectionSelect = document.getElementById("sectionSelect");
+const dateSelect = document.getElementById("dateSelect");
+const table = document.getElementById("recordsTable");
+
+/* ================= LOAD CLASSES ================= */
+classSelect.innerHTML = `<option value="">Select Class</option>`;
+sectionSelect.innerHTML = `<option value="">Section</option>`;
+sectionSelect.disabled = true;
+
+teacher.classesAssigned.forEach(cls => {
+  const [className, section] = cls.split("-");
+
+  const opt = document.createElement("option");
+  opt.value = className.trim();
+  opt.innerText = cls;
+  opt.dataset.section = section.trim();
+
+  classSelect.appendChild(opt);
+});
+
+/* ================= CLASS CHANGE ================= */
+classSelect.addEventListener("change", () => {
+  const selected = classSelect.selectedOptions[0];
+  if (!selected) return;
+
+  sectionSelect.disabled = false;
+  sectionSelect.innerHTML = `
+    <option value="${selected.dataset.section}">
+      ${selected.dataset.section}
+    </option>
+  `;
+});
+
+/* ================= LOAD RECORDS ================= */
+async function loadRecords() {
+  if (!classSelect.value || !sectionSelect.value || !dateSelect.value) {
+    alert("Select class, section and date");
+    return;
+  }
+
+  const res = await fetch(
+    `/attendance/records?className=${classSelect.value}&section=${sectionSelect.value}&date=${dateSelect.value}`
+  );
+
+  const data = await res.json();
+  table.innerHTML = "";
+
+  if (!data || !data.records || data.records.length === 0) {
+    table.innerHTML =
+      `<tr><td colspan="3">No records found</td></tr>`;
+    return;
+  }
+
+  data.records.forEach(r => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${r.rollNo}</td>
+      <td>${r.name}</td>
+      <td class="${r.status === "Present" ? "present" : "absent"}">
+        ${r.status}
+      </td>
+    `;
+    table.appendChild(row);
+  });
+}
+
+/* ================= LOGOUT ================= */
+function logout() {
+  localStorage.removeItem("teacher");
+}
+</script>
+
+
+
+</body>
+</html>

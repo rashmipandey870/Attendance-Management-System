@@ -1,0 +1,12 @@
+{
+  "name": "sms",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "csv-parser": "^3.2.0",
+    "multer": "^2.0.2"
+  }
+}

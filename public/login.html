@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teacher Login | EduAttend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  background:#f4f6fb;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  font-family:Segoe UI,sans-serif;
+}
+
+.login-box{
+  background:white;
+  padding:35px;
+  width:350px;
+  border-radius:16px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.1);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:25px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:15px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  background:#1f6f6b;
+  color:white;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#175c59;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+  <h2>Teacher Login</h2>
+
+  <form id="loginForm">
+    <input type="text" id="empId" placeholder="Employee ID" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <button type="submit">Login</button>
+
+    <p style="text-align:center;margin-top:15px">
+      <a href="admin-login.html" style="color:#1f6f6b;text-decoration:none">
+        Login as Admin
+      </a>
+    </p>
+  </form>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const empId = document.getElementById("empId").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (!empId || !password) {
+    alert("Please enter Employee ID and Password");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ empId, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.message || "Invalid credentials");
+      return;
+    }
+
+    // Store teacher info
+    localStorage.setItem("teacher", JSON.stringify(data.teacher));
+
+    // Redirect to dashboard
+    window.location.href = "dashboard.html";
+
+  } catch (error) {
+    console.error("Login error:", error);
+    alert("Server not reachable. Please try again.");
+  }
+});
+</script>
+
+</body>
+</html>
